@@ -48,9 +48,5 @@ if vim.fn.has("nvim-0.11") == 0 then
     vim.keymap.set("i", "<C-Space>", "<C-x><C-o>", { desc = "Omni completion" })
 end
 
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
-    vim.lsp.handlers.hover, { border = "rounded" }
-)
-vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(
-    vim.lsp.handlers.signature_help, { border = "rounded" }
-)
+vim.lsp.handlers["textDocument/hover"] = vim.lsp.handlers.hover
+vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.handlers.signature_help
