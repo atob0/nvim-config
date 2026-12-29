@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# install.sh — Install this Neovim config
+# install.sh — Install Tob Nvim config
 # ============================================================
 set -euo pipefail
 
@@ -12,9 +12,8 @@ GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
 log() { echo -e "${BLUE}[*]${NC} $*"; }
 ok()  { echo -e "${GREEN}[✓]${NC} $*"; }
 
-log "Installing config from $REPO_DIR -> $NVIM_DIR"
+log "Installing Tob Nvim from $REPO_DIR -> $NVIM_DIR"
 
-# Backup existing config
 if [[ -e "$NVIM_DIR" ]]; then
     b="$NVIM_DIR.bak.$(date +%Y%m%d-%H%M%S)"
     log "Backup -> $b"
@@ -23,7 +22,6 @@ fi
 
 cp -r "$REPO_DIR" "$NVIM_DIR"
 
-# Clone plugins
 mkdir -p "$PACK"
 clone() {
     local url="$1" name="$2"

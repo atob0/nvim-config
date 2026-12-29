@@ -1,16 +1,18 @@
-# nvim-config
+# Tob Nvim
 
 A lightweight Neovim config for C/C++ — zero heavy plugins, Termux-friendly.
 
 ## Features
 
 - **Tab = 4 spaces**, auto indent (C/C++ style)
-- **Intellisense** via `clangd` (built-in LSP, no plugins)
+- **Intellisense** via `clangd` (built-in LSP) with auto-completion,
+  snippet support, signature help
 - **Auto-pairs** with `nvim-autopairs` (smart skip-over, backspace pair delete)
 - **Treesitter highlight** for C/C++: strings, char literals, raw strings,
   keywords, function names, numbers, floats, macros, namespaces, types, ...
 - **GitHub Dark** colorscheme (`github-nvim-theme`)
-- **Dashboard** (start menu) styled with GitHub Dark palette
+- **Dashboard** (start menu) — "Tob Nvim", GitHub Dark palette
+- **GDB** quick launch via `<leader>d`
 - **No plugin manager** — plugins cloned into `pack/start`
 
 ## Requirements
@@ -67,9 +69,14 @@ Then open Neovim and install Treesitter parsers:
 | `[d` / `]d` | Prev / next diagnostic |
 | `<leader>e` | Diagnostic float |
 | `<C-Space>` | Trigger completion |
+| `<C-k>` | Signature help |
+| `<Tab>` / `<S-Tab>` | Next / prev completion item |
+| `<CR>` | Confirm completion |
 | `<leader>w` | Save |
 | `<leader>q` | Quit all |
 | `<leader>h` | Clear search highlight |
+| `<leader>t` | Open terminal |
+| `<leader>d` | Debug current file with gdb |
 
 ## Start menu keys
 
@@ -95,6 +102,7 @@ nvim-config/
 │       ├── theme.lua
 │       ├── highlight.lua
 │       ├── lsp.lua
+│       ├── completion.lua
 │       └── dashboard.lua
 ├── install.sh
 └── README.md
@@ -102,4 +110,4 @@ nvim-config/
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE)

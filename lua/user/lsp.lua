@@ -3,6 +3,7 @@
 -- ============================================================
 
 local capabilities = vim.lsp.protocol.make_client_capabilities()
+capabilities.textDocument.completion.completionItem.snippetSupport = true
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "c", "cpp", "h", "hpp", "cc", "cxx" },
@@ -10,7 +11,8 @@ vim.api.nvim_create_autocmd("FileType", {
         if vim.fn.executable("clangd") == 0 then return end
         vim.lsp.start({
             name = "clangd",
-            cmd = { "clangd", "--background-index", "--clang-tidy" },
+            cmd = { "clangd", "--background-index", "--clang-tidy",
+                    "--header-insertion=iwyu", "--completion-style=detailed" },
             root_dir = vim.fs.root(args.buf, {
                 ".git", "Makefile", "CMakeLists.txt",
                 "compile_commands.json", "compile_flags.txt",
@@ -39,25 +41,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end,
 })
 
--- Autocomplete
-vim.opt.completeopt = { "menuone", "noselect", "noinsert" }
-vim.opt.complete = ".,w,b,u,t"
-
-if vim.fn.has("nvim-0.11") == 1 then
-    vim.keymap.set("i", "<C-Space>", function()
-        vim.lsp.completion.trigger()
-    end, { desc = "Trigger LSP completion" })
-else
-    vim.api.nvim_create_autocmd("FileType", {
-        pattern = { "c", "cpp", "h", "hpp" },
-        callback = function()
-            vim.opt_local.omnifunc = "v:lua.vim.lsp.omnifunc"
-        end,
-    })
-    vim.keymap.set("i", "<C-Space>", "<C-x><C-o>", { desc = "Omni completion" })
-end
-
--- Diagnostic
 vim.diagnostic.config({
     virtual_text = { prefix = "●", spacing = 4 },
     signs = true,

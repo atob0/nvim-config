@@ -1,8 +1,7 @@
 -- ============================================================
--- plugins.lua — Setup plugins installed by install.sh
+-- plugins.lua — Setup plugins installed by setup script
 -- ============================================================
 
--- nvim-autopairs
 local ok_ap, ap = pcall(require, "nvim-autopairs")
 if ok_ap then
     ap.setup({
@@ -12,7 +11,6 @@ if ok_ap then
     })
 end
 
--- nvim-treesitter
 local ok_ts, ts = pcall(require, "nvim-treesitter.configs")
 if ok_ts then
     ts.setup({
