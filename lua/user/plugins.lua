@@ -64,6 +64,54 @@ require("lazy").setup({
             end
         end,
     },
+
+    -- 1. Statusline
+    {
+        "nvim-lualine/lualine.nvim",
+        dependencies = { "nvim-tree/nvim-web-devicons" },
+        config = true,
+    },
+
+    -- 2. Git signs
+    {
+        "lewis6991/gitsigns.nvim",
+        event = { "BufReadPre", "BufNewFile" },
+        config = true,
+    },
+
+    -- 3. Keybinding hints
+    {
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        config = true,
+    },
+
+    -- 4. Code formatter
+    {
+        "stevearc/conform.nvim",
+        event = { "BufWritePre" },
+        config = function()
+            require("conform").setup({
+                formatters_by_ft = {
+                    c = { "clang_format" },
+                    cpp = { "clang_format" },
+                    lua = { "stylua" },
+                },
+                format_on_save = {
+                    timeout_ms = 1000,
+                    lsp_format = "fallback",
+                },
+            })
+        end,
+    },
+
+    -- 5. Comment code
+    {
+        "numToStr/Comment.nvim",
+        keys = { "gc", "gb" },
+        config = true,
+    },
+
 }, {
     install = {
         missing = true,
