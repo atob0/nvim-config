@@ -3,6 +3,22 @@
 -- ============================================================
 
 local ok_dash, dash = pcall(require, "dashboard")
+
+-- [fix] vimgrep an toàn: không gọi :vimgrep rỗng -> tránh E35
+local function safe_vimgrep(pattern)
+  pattern = pattern or vim.fn.input("vimgrep pattern: ")
+  if pattern == nil or pattern == "" then
+    vim.notify("vimgrep: cancelled (empty pattern)", vim.log.levels.WARN)
+    return
+  end
+  local ok, err = pcall(
+    vim.cmd,
+    "vimgrep /" .. pattern:gsub("/", "\\/") .. "/j **/*"
+  )
+  if not ok then
+    vim.notify("vimgrep failed: " .. tostring(err), vim.log.levels.ERROR)
+  end
+end
 if not ok_dash then return end
 
 dash.setup({
