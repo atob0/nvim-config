@@ -1,4 +1,8 @@
 *.swp
 *.swo
+*.bak
+*.bak*
+**/**/*.bak*
+/*.bak*
 .DS_Store
 node_modules/
