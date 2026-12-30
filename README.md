@@ -28,7 +28,7 @@ A lightweight Neovim config for C/C++ — zero heavy plugins, Termux-friendly.
 pkg install clang
 
 # Ubuntu / Debian
-sudo apt install clangd
+sudo apt install clang
 
 # Fedora
 sudo dnf install clang-tools-extra
@@ -43,7 +43,7 @@ brew install llvm
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/nvim-config.git
+git clone https://github.com/atob0/nvim-config.git
 cd nvim-config
 bash install.sh
 ```
