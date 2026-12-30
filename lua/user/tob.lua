@@ -211,6 +211,10 @@ commands.Health = function()
     vim.cmd("checkhealth")
 end
 
+commands.UI = function()
+    require("user.tob_ui").open()
+end
+
 commands.Help = function()
     notify(table.concat({
         "Tob Nvim commands:",
@@ -258,7 +262,7 @@ end, {
     complete = function()
         return {
             "Sync", "Status", "Backup", "Restore",
-            "Clean", "Check", "Update", "Health", "Help",
+            "Clean", "Check", "Update", "Health", "Help", "UI",
         }
     end,
 })
