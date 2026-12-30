@@ -1,6 +1,6 @@
 local M = {}
 
-local config_file = vim.fn.expand("~/nvim-config/lua/user/options.lua")
+local config_file = vim.fn.stdpath("config") .. "/lua/user/options.lua"
 
 local function notify(msg, level)
     vim.notify(msg, level or vim.log.levels.INFO, { title = "Tob Nvim" })
