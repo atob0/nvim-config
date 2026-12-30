@@ -2,6 +2,7 @@
 *.swo
 *.bak
 *.bak*
+.backup*/
 **/**/*.bak*
 /*.bak*
 .DS_Store

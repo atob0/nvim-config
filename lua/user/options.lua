@@ -48,29 +48,37 @@ vim.g.mapleader = " "
 vim.g.tob_theme = "tokyonight-moon"
 
 -- ============================================================
--- Command-line completion
+
+-- ============================================================
+-- Command-line IntelliSense
 -- ============================================================
 
 vim.opt.wildmenu = true
-vim.opt.wildmode = {
-    "longest:full",
-    "full",
-}
-vim.opt.wildoptions = "pum"
+vim.opt.wildmode = "noselect:lastused,full"
+vim.opt.wildoptions = "pum,fuzzy"
 vim.opt.pumheight = 12
-vim.opt.pumblend = 5
 
--- Tab navigation in command-line completion.
-vim.keymap.set("c", "<Tab>", function()
-    return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>"
-end, {
-    expr = true,
-    desc = "Next command completion",
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+    pattern = { ":", "/", "?" },
+    callback = function()
+        if vim.fn.exists("*wildtrigger") == 1 then
+            vim.fn.wildtrigger()
+        end
+    end,
 })
+
+vim.keymap.set("c", "<Tab>", function()
+    return vim.fn.wildmenumode() == 1 and "<C-n>" or "<Tab>"
+end, { expr = true, desc = "Next command suggestion" })
 
 vim.keymap.set("c", "<S-Tab>", function()
-    return vim.fn.pumvisible() == 1 and "<C-p>" or "<S-Tab>"
-end, {
-    expr = true,
-    desc = "Previous command completion",
-})
+    return vim.fn.wildmenumode() == 1 and "<C-p>" or "<S-Tab>"
+end, { expr = true, desc = "Previous command suggestion" })
+
+vim.keymap.set("c", "<Up>", function()
+    return vim.fn.wildmenumode() == 1 and "<C-e><Up>" or "<Up>"
+end, { expr = true })
+
+vim.keymap.set("c", "<Down>", function()
+    return vim.fn.wildmenumode() == 1 and "<C-e><Down>" or "<Down>"
+end, { expr = true })
