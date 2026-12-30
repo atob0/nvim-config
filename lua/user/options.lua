@@ -46,3 +46,31 @@ vim.g.mapleader = " "
 -- Clipboard: use the provider available on this system.
 
 vim.g.tob_theme = "tokyonight-moon"
+
+-- ============================================================
+-- Command-line completion
+-- ============================================================
+
+vim.opt.wildmenu = true
+vim.opt.wildmode = {
+    "longest:full",
+    "full",
+}
+vim.opt.wildoptions = "pum"
+vim.opt.pumheight = 12
+vim.opt.pumblend = 5
+
+-- Tab navigation in command-line completion.
+vim.keymap.set("c", "<Tab>", function()
+    return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>"
+end, {
+    expr = true,
+    desc = "Next command completion",
+})
+
+vim.keymap.set("c", "<S-Tab>", function()
+    return vim.fn.pumvisible() == 1 and "<C-p>" or "<S-Tab>"
+end, {
+    expr = true,
+    desc = "Previous command completion",
+})
