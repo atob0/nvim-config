@@ -340,6 +340,80 @@ require("lazy").setup({
         },
     },
 
+
+    -- Bufferline: buffer tabs
+    {
+        "akinsho/bufferline.nvim",
+        version = "*",
+        event = "VeryLazy",
+        dependencies = {
+            "nvim-tree/nvim-web-devicons",
+        },
+        opts = {
+            options = {
+                mode = "buffers",
+                numbers = "none",
+                diagnostics = "nvim_lsp",
+                separator_style = "slant",
+                always_show_bufferline = true,
+                show_buffer_close_icons = true,
+                show_close_icon = false,
+                color_icons = true,
+                offsets = {
+                    {
+                        filetype = "NvimTree",
+                        text = "File Explorer",
+                        highlight = "Directory",
+                        separator = true,
+                    },
+                },
+            },
+        },
+    },
+
+    -- Nvim-tree: file explorer
+    {
+        "nvim-tree/nvim-tree.lua",
+        cmd = {
+            "NvimTreeToggle",
+            "NvimTreeFocus",
+            "NvimTreeFindFile",
+        },
+        dependencies = {
+            "nvim-tree/nvim-web-devicons",
+        },
+        opts = {
+            disable_netrw = true,
+            hijack_netrw = true,
+            sync_root_with_cwd = true,
+            respect_buf_cwd = true,
+            view = {
+                width = 30,
+                side = "left",
+            },
+            renderer = {
+                group_empty = true,
+                highlight_git = true,
+                icons = {
+                    show = {
+                        file = true,
+                        folder = true,
+                        folder_arrow = true,
+                        git = true,
+                    },
+                },
+            },
+            filters = {
+                dotfiles = false,
+            },
+            git = {
+                enable = true,
+                ignore = false,
+            },
+        },
+    },
+
+
 }, {
     install = {
         missing = true,

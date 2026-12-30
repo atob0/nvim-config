@@ -19,3 +19,34 @@ map("n", "<leader>d", function()
     end
     vim.cmd("split | terminal gdb " .. vim.fn.fnameescape(file))
 end, { desc = "Debug with gdb" })
+
+
+-- ============================================================
+-- Bufferline and Nvim-tree
+-- ============================================================
+
+-- Nvim-tree
+map("n", "<leader>nt", "<cmd>NvimTreeToggle<cr>", {
+    desc = "Toggle File Explorer",
+})
+map("n", "<leader>nf", "<cmd>NvimTreeFocus<cr>", {
+    desc = "Focus File Explorer",
+})
+
+-- Bufferline
+map("n", "<leader>bn", "<cmd>BufferLineCycleNext<cr>", {
+    desc = "Next Buffer",
+})
+map("n", "<leader>bp", "<cmd>BufferLineCyclePrev<cr>", {
+    desc = "Previous Buffer",
+})
+map("n", "<leader>bx", "<cmd>bdelete<cr>", {
+    desc = "Close Buffer",
+})
+
+for i = 1, 9 do
+    map("n", "<leader>" .. i,
+        "<cmd>BufferLineGoToBuffer " .. i .. "<cr>", {
+            desc = "Go to Buffer " .. i,
+        })
+end
