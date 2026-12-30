@@ -4,8 +4,11 @@
 set -Eeuo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-NVIM_CFG="${HOME}/.config/nvim"
-LAZY="${HOME}/.local/share/nvim/lazy/lazy.nvim"
+NVIM_CFG="$(nvim --clean --headless \
+  '+lua io.write(vim.fn.stdpath("config"))' +qa)"
+NVIM_DATA="$(nvim --clean --headless \
+  '+lua io.write(vim.fn.stdpath("data"))' +qa)"
+LAZY="${NVIM_DATA}/lazy/lazy.nvim"
 
 MODE="link"
 FORCE=0

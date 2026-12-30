@@ -1,15 +1,39 @@
 -- ============================================================
--- Tob Nvim — Custom commands
--- :Tob Sync / Status / Backup / Restore / Clean
--- :Tob Check / Update / Health / Help
+-- Tob Nvim — Cross-platform configuration manager
 -- ============================================================
 
-local repo = vim.fn.expand("~/nvim-config")
+local uv = vim.uv or vim.loop
 local config = vim.fn.stdpath("config")
 local backup_dir = vim.fn.stdpath("state") .. "/tob-backups"
 
+local function detect_repo()
+    local env = vim.env.TOB_NVIM_REPO
+    if env and env ~= "" then
+        return vim.fn.expand(env)
+    end
+
+    local source = debug.getinfo(1, "S").source:gsub("^@", "")
+    source = vim.fn.resolve(source)
+
+    local root = vim.fs.dirname(
+        vim.fs.dirname(
+            vim.fs.dirname(source)
+        )
+    )
+
+    if vim.fn.isdirectory(root .. "/.git") == 1 then
+        return root
+    end
+
+    return vim.fn.expand("~/nvim-config")
+end
+
+local repo = detect_repo()
+
 local function notify(msg, level)
-    vim.notify(msg, level or vim.log.levels.INFO, { title = "Tob Nvim" })
+    vim.notify(msg, level or vim.log.levels.INFO, {
+        title = "Tob Nvim",
+    })
 end
 
 local function run(args)
@@ -18,6 +42,47 @@ local function run(args)
         error(output)
     end
     return output
+end
+
+-- Recursive copy using Neovim's libuv API.
+local function copy_tree(src, dst)
+    local stat = uv.fs_lstat(src)
+    if not stat then
+        error("Source does not exist: " .. src)
+    end
+
+    if stat.type == "link" then
+        local target = uv.fs_readlink(src)
+        if not target then
+            error("Cannot read symlink: " .. src)
+        end
+        local ok, err = uv.fs_symlink(target, dst)
+        if not ok then error(err) end
+        return
+    end
+
+    if stat.type == "directory" then
+        vim.fn.mkdir(dst, "p")
+
+        local handle = uv.fs_scandir(src)
+        if not handle then
+            error("Cannot read directory: " .. src)
+        end
+
+        while true do
+            local name = uv.fs_scandir_next(handle)
+            if not name then break end
+            copy_tree(
+                src .. "/" .. name,
+                dst .. "/" .. name
+            )
+        end
+
+        return
+    end
+
+    local ok, err = uv.fs_copyfile(src, dst)
+    if not ok then error(err or "File copy failed: " .. src) end
 end
 
 local function make_backup()
@@ -36,7 +101,7 @@ local function make_backup()
         suffix = suffix + 1
     end
 
-    run({ "cp", "-a", config, backup })
+    copy_tree(config, backup)
     return backup
 end
 
@@ -61,7 +126,8 @@ end
 
 local function check_repo()
     if vim.fn.isdirectory(repo .. "/.git") ~= 1 then
-        error("Git repository not found: " .. repo)
+        error("Git repository not found: " .. repo ..
+            "\nSet TOB_NVIM_REPO to your repository path.")
     end
 end
 
@@ -95,7 +161,7 @@ commands.Sync = function()
         "Sync completed!\n" .. pull ..
         "\nBackup: " .. backup ..
         "\nOld backups removed: " .. removed ..
-        "\nRestart Neovim to apply all changes."
+        "\nRestart Neovim to apply changes."
     )
 end
 
@@ -110,20 +176,17 @@ commands.Status = function()
         "git", "-C", repo, "log", "-1", "--oneline"
     })
 
-    local backups = get_backups()
-
     notify(
         "Repository: " .. repo ..
         "\nConfig: " .. config ..
         "\n\nGit status:\n" .. branch ..
         "\nLatest commit: " .. commit ..
-        "\nBackups: " .. #backups
+        "\nBackups: " .. #get_backups()
     )
 end
 
 commands.Backup = function()
-    local backup = make_backup()
-    notify("Backup created:\n" .. backup)
+    notify("Backup created:\n" .. make_backup())
 end
 
 commands.Restore = function()
@@ -147,18 +210,26 @@ commands.Restore = function()
 
         local ok, err = pcall(function()
             local safety_backup = make_backup()
-            run({ "rm", "-rf", config })
-            run({ "cp", "-a", selected, config })
+
+            local result = vim.fn.delete(config, "rf")
+            if result ~= 0 then
+                error("Cannot remove current config directory")
+            end
+
+            copy_tree(selected, config)
 
             notify(
                 "Restore completed!\nSelected: " .. selected ..
-                "\nPrevious config backup: " .. safety_backup ..
+                "\nSafety backup: " .. safety_backup ..
                 "\nRestart Neovim to apply."
             )
         end)
 
         if not ok then
-            notify("Restore failed:\n" .. tostring(err), vim.log.levels.ERROR)
+            notify(
+                "Restore failed:\n" .. tostring(err),
+                vim.log.levels.ERROR
+            )
         end
     end)
 end
@@ -203,16 +274,11 @@ commands.Update = function()
         notify("Lazy.nvim command not found.", vim.log.levels.ERROR)
         return
     end
-
     vim.cmd("Lazy update")
 end
 
 commands.Health = function()
     vim.cmd("checkhealth")
-end
-
-commands.UI = function()
-    require("user.tob_ui").open()
 end
 
 commands.Help = function()
@@ -226,13 +292,17 @@ commands.Help = function()
         ":Tob Check    - Check Lua syntax",
         ":Tob Update   - Update Lazy plugins",
         ":Tob Health   - Run Neovim health checks",
+        ":Tob UI       - Open Control Center",
         ":Tob Help     - Show this help",
     }, "\n"))
 end
 
+commands.UI = function()
+    require("user.tob_ui").open()
+end
+
 vim.api.nvim_create_user_command("Tob", function(opts)
-    local name = opts.args:gsub("^%s+", ""):gsub("%s+$", "")
-    name = name:lower()
+    local name = opts.args:gsub("^%s+", ""):gsub("%s+$", ""):lower()
 
     if name == "" then
         commands.Help()
@@ -262,7 +332,7 @@ end, {
     complete = function()
         return {
             "Sync", "Status", "Backup", "Restore",
-            "Clean", "Check", "Update", "Health", "Help", "UI",
+            "Clean", "Check", "Update", "Health", "UI", "Help",
         }
     end,
 })

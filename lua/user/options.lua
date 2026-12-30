@@ -43,9 +43,6 @@ vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 vim.g.mapleader = " "
 
--- Termux: disable system clipboard if termux-api not available
-if vim.fn.executable("termux-clipboard-get") ~= 1 then
-    vim.opt.clipboard = ""
-end
+-- Clipboard: use the provider available on this system.
 
 vim.g.tob_theme = "tokyonight-moon"
