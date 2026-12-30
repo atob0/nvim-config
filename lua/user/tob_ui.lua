@@ -115,16 +115,28 @@ local function settings()
                 "tokyonight-storm",
                 "tokyonight-moon",
                 "tokyonight-day",
+                "catppuccin-mocha",
             }, { prompt = "Choose Theme" }, function(theme)
                 if not theme then return end
 
-                local ok = pcall(vim.cmd.colorscheme, theme)
+                local colorscheme = theme == "catppuccin-mocha"
+                    and "catppuccin"
+                    or theme
+
+                local old_theme = vim.g.tob_theme
+                vim.g.tob_theme = theme
+
+                local ok, err = pcall(vim.cmd.colorscheme, colorscheme)
+
                 if not ok then
-                    notify("Theme unavailable. Run :Lazy sync.", vim.log.levels.ERROR)
+                    vim.g.tob_theme = old_theme
+                    notify(
+                        "Theme unavailable. Run :Lazy sync. " .. tostring(err),
+                        vim.log.levels.ERROR
+                    )
                     return
                 end
 
-                vim.g.tob_theme = theme
                 if save_option("tob_theme", string.format("%q", theme)) then
                     notify(theme .. " saved")
                 end
@@ -164,7 +176,7 @@ function M.open()
         "       CONTROL CENTER",
         "",
         "  Configuration Manager",
-        "  TokyoNight Edition",
+        "  TokyoNight + Catppuccin Edition",
         "",
         "  ENTER   Open action menu",
         "  S       Git Sync",

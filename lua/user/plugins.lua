@@ -60,6 +60,33 @@ require("lazy").setup({
         end,
     },
 
+
+    -- Catppuccin colorscheme
+    {
+        "catppuccin/nvim",
+        name = "catppuccin",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            local theme = vim.g.tob_theme or "tokyonight-night"
+            local flavour = theme:match("^catppuccin%-(.+)$") or "mocha"
+
+            require("catppuccin").setup({
+                flavour = flavour,
+                transparent_background = false,
+                integrations = {
+                    treesitter = true,
+                    native_lsp = {
+                        enabled = true,
+                    },
+                    telescope = true,
+                    lualine = true,
+                    which_key = true,
+                },
+            })
+        end,
+    },
+
     {
         "nvimdev/dashboard-nvim",
         lazy = false,

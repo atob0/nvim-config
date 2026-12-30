@@ -1,21 +1,9 @@
 -- ============================================================
--- theme.lua — Tob Nvim: configurable TokyoNight
+-- theme.lua — Tob Nvim: TokyoNight + Catppuccin
 -- ============================================================
 
-local theme = vim.g.tob_theme or "tokyonight-night"
-
-vim.o.background = theme == "tokyonight-day" and "light" or "dark"
-
-local ok = pcall(vim.cmd.colorscheme, theme)
-
-if not ok then
-    theme = "habamax"
-    vim.cmd.colorscheme(theme)
-end
-
 local function apply_highlights()
-    -- Keep the custom palette for TokyoNight Night.
-    if theme ~= "tokyonight-night" then
+    if vim.g.tob_theme ~= "tokyonight-night" then
         return
     end
 
@@ -53,8 +41,28 @@ local function apply_highlights()
     hl(0, "@property",          { fg = "#7AA2F7" })
 end
 
+local function load_theme()
+    local theme = vim.g.tob_theme or "tokyonight-moon"
+
+    if theme == "catppuccin-mocha" then
+        vim.o.background = "dark"
+        vim.cmd.colorscheme("catppuccin")
+    else
+        vim.o.background = theme == "tokyonight-day" and "light" or "dark"
+        vim.cmd.colorscheme(theme)
+    end
+end
+
 vim.api.nvim_create_autocmd("ColorScheme", {
     callback = apply_highlights,
 })
 
-apply_highlights()
+local ok, err = pcall(load_theme)
+
+if not ok then
+    vim.notify(
+        "Tob theme error: " .. tostring(err),
+        vim.log.levels.WARN
+    )
+    vim.cmd.colorscheme("habamax")
+end
