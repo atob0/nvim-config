@@ -1,19 +1,26 @@
 -- ============================================================
--- theme.lua — Tob Nvim: TokyoNight Night
+-- theme.lua — Tob Nvim: configurable TokyoNight
 -- ============================================================
 
-vim.o.background = "dark"
+local theme = vim.g.tob_theme or "tokyonight-night"
 
-local ok = pcall(vim.cmd.colorscheme, "tokyonight-night")
+vim.o.background = theme == "tokyonight-day" and "light" or "dark"
+
+local ok = pcall(vim.cmd.colorscheme, theme)
 
 if not ok then
-    vim.cmd.colorscheme("habamax")
+    theme = "habamax"
+    vim.cmd.colorscheme(theme)
 end
 
 local function apply_highlights()
+    -- Keep the custom palette for TokyoNight Night.
+    if theme ~= "tokyonight-night" then
+        return
+    end
+
     local hl = vim.api.nvim_set_hl
 
-    -- Editor UI
     hl(0, "Normal",       { fg = "#C0CAF5", bg = "#1A1B26" })
     hl(0, "NormalFloat",  { fg = "#C0CAF5", bg = "#1F2335" })
     hl(0, "FloatBorder",  { fg = "#565F89", bg = "#1F2335" })
@@ -28,7 +35,6 @@ local function apply_highlights()
     hl(0, "StatusLine",   { fg = "#C0CAF5", bg = "#24283B" })
     hl(0, "WinSeparator", { fg = "#3B4261" })
 
-    -- Syntax
     hl(0, "@function",          { fg = "#BB9AF7", bold = true })
     hl(0, "@function.call",     { fg = "#7AA2F7" })
     hl(0, "@string",            { fg = "#9ECE6A" })

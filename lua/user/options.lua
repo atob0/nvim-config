@@ -47,3 +47,5 @@ vim.g.mapleader = " "
 if vim.fn.executable("termux-clipboard-get") ~= 1 then
     vim.opt.clipboard = ""
 end
+
+vim.g.tob_theme = "tokyonight-night"

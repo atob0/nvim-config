@@ -1,11 +1,60 @@
 local M = {}
 
-local function notify(msg)
-    vim.notify(msg, vim.log.levels.INFO, { title = "Tob Nvim" })
+local config_file = vim.fn.expand("~/nvim-config/lua/user/options.lua")
+
+local function notify(msg, level)
+    vim.notify(msg, level or vim.log.levels.INFO, { title = "Tob Nvim" })
 end
 
 local function tob(cmd)
     vim.cmd("Tob " .. cmd)
+end
+
+-- Update one setting directly in options.lua.
+local function save_option(key, value)
+    local lines = vim.fn.readfile(config_file)
+    if vim.fn.filereadable(config_file) ~= 1 then
+        notify("Cannot find options.lua", vim.log.levels.ERROR)
+        return false
+    end
+
+    local prefix
+    if key == "tob_theme" then
+        prefix = "vim.g.tob_theme"
+    else
+        prefix = "vim.opt." .. key
+    end
+
+    local replacement = prefix .. " = " .. value
+    local found = false
+
+    for i, line in ipairs(lines) do
+        if line:match("^%s*" .. prefix:gsub("%.", "%%.") .. "%s*=") then
+            lines[i] = replacement
+            found = true
+            break
+        end
+    end
+
+    if not found then
+        table.insert(lines, "")
+        table.insert(lines, replacement)
+    end
+
+    local result = vim.fn.writefile(lines, config_file)
+    if result ~= 0 then
+        notify("Cannot write options.lua", vim.log.levels.ERROR)
+        return false
+    end
+
+    return true
+end
+
+local function save_boolean(key, value)
+    local literal = value and "true" or "false"
+    if save_option(key, literal) then
+        notify(key .. " = " .. literal .. " (saved)")
+    end
 end
 
 local function settings()
@@ -23,25 +72,42 @@ local function settings()
                 prompt = "Tab width (1-8): ",
                 default = tostring(vim.bo.shiftwidth),
             }, function(value)
+                if not value then return end
+
                 local n = tonumber(value)
                 if not n or n < 1 or n > 8 or n % 1 ~= 0 then
-                    notify("Invalid tab width")
+                    notify("Invalid tab width", vim.log.levels.WARN)
                     return
                 end
+
+                for _, key in ipairs({
+                    "tabstop", "shiftwidth", "softtabstop"
+                }) do
+                    if not save_option(key, tostring(n)) then
+                        return
+                    end
+                end
+
                 vim.opt.tabstop = n
                 vim.opt.shiftwidth = n
                 vim.opt.softtabstop = n
-                notify("Tab width: " .. n .. " (session only)")
+                notify("Tab width " .. n .. " saved")
             end)
 
         elseif choice == "Line numbers" then
-            vim.wo.number = not vim.wo.number
+            local value = not vim.o.number
+            vim.opt.number = value
+            save_boolean("number", value)
 
         elseif choice == "Relative numbers" then
-            vim.wo.relativenumber = not vim.wo.relativenumber
+            local value = not vim.o.relativenumber
+            vim.opt.relativenumber = value
+            save_boolean("relativenumber", value)
 
         elseif choice == "Word wrap" then
-            vim.wo.wrap = not vim.wo.wrap
+            local value = not vim.o.wrap
+            vim.opt.wrap = value
+            save_boolean("wrap", value)
 
         elseif choice == "Theme" then
             vim.ui.select({
@@ -51,11 +117,16 @@ local function settings()
                 "tokyonight-day",
             }, { prompt = "Choose Theme" }, function(theme)
                 if not theme then return end
+
                 local ok = pcall(vim.cmd.colorscheme, theme)
-                if ok then
-                    notify(theme .. " (session only)")
-                else
-                    notify("Theme unavailable. Run :Lazy sync.")
+                if not ok then
+                    notify("Theme unavailable. Run :Lazy sync.", vim.log.levels.ERROR)
+                    return
+                end
+
+                vim.g.tob_theme = theme
+                if save_option("tob_theme", string.format("%q", theme)) then
+                    notify(theme .. " saved")
                 end
             end)
         end
@@ -128,8 +199,7 @@ function M.open()
         title_pos = "center",
     })
 
-    vim.wo[win].winhl =
-        "Normal:NormalFloat,FloatBorder:FloatBorder"
+    vim.wo[win].winhl = "Normal:NormalFloat,FloatBorder:FloatBorder"
     vim.wo[win].cursorline = false
 
     local function close()
@@ -143,7 +213,7 @@ function M.open()
         vim.schedule(fn)
     end
 
-    local map = function(key, fn)
+    local function map(key, fn)
         vim.keymap.set("n", key, fn, {
             buffer = buf,
             silent = true,
