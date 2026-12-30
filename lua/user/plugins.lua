@@ -269,6 +269,30 @@ require("lazy").setup({
         },
     },
 
+    -- ToggleTerm: integrated terminal
+    {
+        "akinsho/toggleterm.nvim",
+        version = "*",
+        cmd = "ToggleTerm",
+        keys = {
+            { "<C-\\>", "<cmd>ToggleTerm<cr>", desc = "Toggle Terminal" },
+            { "<leader>tf", "<cmd>ToggleTerm direction=float<cr>", desc = "Floating Terminal" },
+            { "<leader>th", "<cmd>ToggleTerm direction=horizontal<cr>", desc = "Horizontal Terminal" },
+            { "<leader>tv", "<cmd>ToggleTerm direction=vertical<cr>", desc = "Vertical Terminal" },
+        },
+        opts = {
+            size = 15,
+            direction = "float",
+            shade_terminals = true,
+            persist_size = true,
+            close_on_exit = true,
+            start_in_insert = true,
+            float_opts = {
+                border = "rounded",
+            },
+        },
+    },
+
 }, {
     install = {
         missing = true,
