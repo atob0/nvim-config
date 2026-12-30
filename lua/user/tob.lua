@@ -42,6 +42,15 @@ vim.api.nvim_create_user_command("Tob", function(opts)
         local backup = backup_dir .. "/nvim-" .. os.date("%Y%m%d-%H%M%S")
         run({ "cp", "-a", config, backup })
 
+        -- Keep only the 3 newest backups
+        local backups = vim.fn.glob(backup_dir .. "/nvim-*", false, true)
+        table.sort(backups)
+
+        while #backups > 3 do
+            local old_backup = table.remove(backups, 1)
+            vim.fn.delete(old_backup, "rf")
+        end
+
         -- Apply tracked repository files
         run({
             "git", "-C", repo,
