@@ -151,6 +151,97 @@ require("lazy").setup({
         config = true,
     },
 
+
+    -- 12. Diagnostics / LSP panel
+    {
+        "folke/trouble.nvim",
+        cmd = "Trouble",
+        dependencies = {
+            "nvim-tree/nvim-web-devicons",
+        },
+        keys = {
+            {
+                "<leader>xx",
+                "<cmd>Trouble diagnostics toggle<cr>",
+                desc = "Diagnostics",
+            },
+            {
+                "<leader>xX",
+                "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+                desc = "Buffer Diagnostics",
+            },
+            {
+                "<leader>cs",
+                "<cmd>Trouble symbols toggle focus=false<cr>",
+                desc = "Symbols",
+            },
+            {
+                "<leader>cl",
+                "<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
+                desc = "LSP References",
+            },
+            {
+                "<leader>xL",
+                "<cmd>Trouble loclist toggle<cr>",
+                desc = "Location List",
+            },
+            {
+                "<leader>xQ",
+                "<cmd>Trouble qflist toggle<cr>",
+                desc = "Quickfix List",
+            },
+        },
+        opts = {
+            auto_close = false,
+            auto_open = false,
+            warn_no_results = false,
+            open_no_results = false,
+            win = {
+                border = "rounded",
+            },
+        },
+    },
+
+    -- 13. TODO / FIXME comments
+    {
+        "folke/todo-comments.nvim",
+        event = { "BufReadPost", "BufNewFile" },
+        dependencies = {
+            "nvim-lua/plenary.nvim",
+            "nvim-telescope/telescope.nvim",
+        },
+        keys = {
+            {
+                "]t",
+                function()
+                    require("todo-comments").jump_next()
+                end,
+                desc = "Next TODO",
+            },
+            {
+                "[t",
+                function()
+                    require("todo-comments").jump_prev()
+                end,
+                desc = "Previous TODO",
+            },
+            {
+                "<leader>ft",
+                "<cmd>TodoTelescope<cr>",
+                desc = "Find TODOs",
+            },
+        },
+        opts = {
+            signs = true,
+            sign_priority = 8,
+            highlight = {
+                before = "",
+                keyword = "wide",
+                after = "fg",
+            },
+        },
+    },
+
 }, {
     install = {
         missing = true,
