@@ -115,18 +115,29 @@ local function settings()
                 "tokyonight-storm",
                 "tokyonight-moon",
                 "tokyonight-day",
+                "catppuccin-latte",
+                "catppuccin-frappe",
+                "catppuccin-macchiato",
                 "catppuccin-mocha",
             }, { prompt = "Choose Theme" }, function(theme)
                 if not theme then return end
 
-                local colorscheme = theme == "catppuccin-mocha"
-                    and "catppuccin"
-                    or theme
+                local flavour = theme:match("^catppuccin%-(.+)$")
+                local colorscheme = flavour and "catppuccin" or theme
 
                 local old_theme = vim.g.tob_theme
                 vim.g.tob_theme = theme
 
-                local ok, err = pcall(vim.cmd.colorscheme, colorscheme)
+                local ok, err = pcall(function()
+                    if flavour then
+                        require("catppuccin").setup({
+                            flavour = flavour,
+                        })
+                        vim.o.background = flavour == "latte" and "light" or "dark"
+                    end
+
+                    vim.cmd.colorscheme(colorscheme)
+                end)
 
                 if not ok then
                     vim.g.tob_theme = old_theme

@@ -44,10 +44,11 @@ end
 local function load_theme()
     local theme = vim.g.tob_theme or "tokyonight-moon"
 
-    if theme == "catppuccin-mocha" then
-        vim.o.background = "dark"
-        vim.cmd.colorscheme("catppuccin")
-    else
+    local flavour = theme:match("^catppuccin%-(.+)$")
+if flavour then
+  vim.o.background = flavour == "latte" and "light" or "dark"
+  vim.cmd.colorscheme("catppuccin")
+else
         vim.o.background = theme == "tokyonight-day" and "light" or "dark"
         vim.cmd.colorscheme(theme)
     end
