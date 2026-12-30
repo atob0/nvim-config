@@ -275,7 +275,7 @@ require("lazy").setup({
         version = "*",
         cmd = "ToggleTerm",
         keys = {
-            { "<C-\\>", "<cmd>ToggleTerm<cr>", desc = "Toggle Terminal" },
+            { "<leader>tt", "<cmd>ToggleTerm<cr>", desc = "Toggle Terminal" },
             { "<leader>tf", "<cmd>ToggleTerm direction=float<cr>", desc = "Floating Terminal" },
             { "<leader>th", "<cmd>ToggleTerm direction=horizontal<cr>", desc = "Horizontal Terminal" },
             { "<leader>tv", "<cmd>ToggleTerm direction=vertical<cr>", desc = "Vertical Terminal" },
