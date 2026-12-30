@@ -1,27 +1,54 @@
 -- ============================================================
--- theme.lua — GitHub Dark theme + highlight fallback
+-- theme.lua — Tob Nvim: TokyoNight Night
 -- ============================================================
 
-local ok_theme, _ = pcall(vim.cmd, "colorscheme github_dark_default")
-if not ok_theme then
-    vim.cmd("colorscheme habamax")
+vim.o.background = "dark"
+
+local ok = pcall(vim.cmd.colorscheme, "tokyonight-night")
+
+if not ok then
+    vim.cmd.colorscheme("habamax")
+end
+
+local function apply_highlights()
+    local hl = vim.api.nvim_set_hl
+
+    -- Editor UI
+    hl(0, "Normal",       { fg = "#C0CAF5", bg = "#1A1B26" })
+    hl(0, "NormalFloat",  { fg = "#C0CAF5", bg = "#1F2335" })
+    hl(0, "FloatBorder",  { fg = "#565F89", bg = "#1F2335" })
+    hl(0, "CursorLine",   { bg = "#24283B" })
+    hl(0, "LineNr",       { fg = "#565F89" })
+    hl(0, "CursorLineNr", { fg = "#7AA2F7", bold = true })
+    hl(0, "Visual",       { bg = "#364A82" })
+    hl(0, "Search",       { fg = "#1A1B26", bg = "#E0AF68" })
+    hl(0, "IncSearch",    { fg = "#1A1B26", bg = "#BB9AF7" })
+    hl(0, "Pmenu",        { fg = "#C0CAF5", bg = "#1F2335" })
+    hl(0, "PmenuSel",     { fg = "#1A1B26", bg = "#7AA2F7", bold = true })
+    hl(0, "StatusLine",   { fg = "#C0CAF5", bg = "#24283B" })
+    hl(0, "WinSeparator", { fg = "#3B4261" })
+
+    -- Syntax
+    hl(0, "@function",          { fg = "#BB9AF7", bold = true })
+    hl(0, "@function.call",     { fg = "#7AA2F7" })
+    hl(0, "@string",            { fg = "#9ECE6A" })
+    hl(0, "@string.escape",     { fg = "#E0AF68" })
+    hl(0, "@character",         { fg = "#9ECE6A" })
+    hl(0, "@number",            { fg = "#FF9E64" })
+    hl(0, "@number.float",      { fg = "#FF9E64" })
+    hl(0, "@keyword",           { fg = "#BB9AF7", bold = true })
+    hl(0, "@keyword.directive", { fg = "#7DCFFF" })
+    hl(0, "@constant.macro",    { fg = "#E0AF68", bold = true })
+    hl(0, "@type",              { fg = "#2AC3DE" })
+    hl(0, "@namespace",         { fg = "#7DCFFF" })
+    hl(0, "@variable.member",   { fg = "#C0CAF5" })
+    hl(0, "@comment",           { fg = "#565F89", italic = true })
+    hl(0, "@operator",          { fg = "#89DDFF" })
+    hl(0, "@property",          { fg = "#7AA2F7" })
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
-    callback = function()
-        local hl = vim.api.nvim_set_hl
-        hl(0, "@function",          { fg = "#DCDCAA" })
-        hl(0, "@function.call",     { fg = "#DCDCAA" })
-        hl(0, "@string",            { fg = "#CE9178" })
-        hl(0, "@string.escape",     { fg = "#D7BA7D" })
-        hl(0, "@character",         { fg = "#CE9178" })
-        hl(0, "@number",            { fg = "#B5CEA8" })
-        hl(0, "@number.float",      { fg = "#B5CEA8" })
-        hl(0, "@keyword",           { fg = "#569CD6", bold = true })
-        hl(0, "@keyword.directive", { fg = "#C586C0" })
-        hl(0, "@constant.macro",    { fg = "#C586C0" })
-        hl(0, "@type",              { fg = "#4EC9B0" })
-        hl(0, "@namespace",         { fg = "#4EC9B0" })
-        hl(0, "@variable.member",   { fg = "#9CDCFE" })
-    end,
+    callback = apply_highlights,
 })
+
+apply_highlights()

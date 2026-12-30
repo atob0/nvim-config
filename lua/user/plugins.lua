@@ -21,6 +21,26 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
+    -- TokyoNight colorscheme
+    {
+        "folke/tokyonight.nvim",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            require("tokyonight").setup({
+                style = "night",
+                light_style = "day",
+                transparent = false,
+                styles = {
+                    comments = { italic = true },
+                    keywords = { bold = true },
+                    sidebars = "dark",
+                    floats = "dark",
+                },
+            })
+        end,
+    },
+
     {
         "nvimdev/dashboard-nvim",
         lazy = false,
