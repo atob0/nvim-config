@@ -1,10 +1,16 @@
 -- ============================================================
 -- Tob Nvim — Custom commands
--- :Tob Sync
+-- :Tob Sync / Status / Backup / Restore / Clean
+-- :Tob Check / Update / Health / Help
 -- ============================================================
 
 local repo = vim.fn.expand("~/nvim-config")
 local config = vim.fn.stdpath("config")
+local backup_dir = vim.fn.stdpath("state") .. "/tob-backups"
+
+local function notify(msg, level)
+    vim.notify(msg, level or vim.log.levels.INFO, { title = "Tob Nvim" })
+end
 
 local function run(args)
     local output = vim.fn.system(args)
@@ -14,65 +20,245 @@ local function run(args)
     return output
 end
 
-vim.api.nvim_create_user_command("Tob", function(opts)
-    if opts.args:lower() ~= "sync" then
-        vim.notify("Usage: :Tob Sync", vim.log.levels.WARN)
+local function make_backup()
+    if vim.fn.isdirectory(config) ~= 1 then
+        error("Config directory does not exist: " .. config)
+    end
+
+    vim.fn.mkdir(backup_dir, "p")
+
+    local name = "nvim-" .. os.date("%Y%m%d-%H%M%S")
+    local backup = backup_dir .. "/" .. name
+    local suffix = 1
+
+    while vim.fn.isdirectory(backup) == 1 do
+        backup = backup_dir .. "/" .. name .. "-" .. suffix
+        suffix = suffix + 1
+    end
+
+    run({ "cp", "-a", config, backup })
+    return backup
+end
+
+local function get_backups()
+    local backups = vim.fn.glob(backup_dir .. "/nvim-*", false, true)
+    table.sort(backups)
+    return backups
+end
+
+local function clean_backups(keep)
+    local backups = get_backups()
+    local removed = 0
+
+    while #backups > keep do
+        local old = table.remove(backups, 1)
+        vim.fn.delete(old, "rf")
+        removed = removed + 1
+    end
+
+    return removed
+end
+
+local function check_repo()
+    if vim.fn.isdirectory(repo .. "/.git") ~= 1 then
+        error("Git repository not found: " .. repo)
+    end
+end
+
+local commands = {}
+
+commands.Sync = function()
+    check_repo()
+
+    local remote = run({
+        "git", "-C", repo, "remote", "get-url", "origin"
+    }):gsub("%s+$", "")
+
+    if not remote:match("github%.com[:/]atob0/nvim%-config") then
+        error("Unexpected GitHub remote: " .. remote)
+    end
+
+    notify("Pulling repository...")
+    local pull = run({ "git", "-C", repo, "pull", "--ff-only" })
+
+    local backup = make_backup()
+
+    run({
+        "git", "-C", repo,
+        "checkout-index", "--all", "--force",
+        "--prefix=" .. config .. "/"
+    })
+
+    local removed = clean_backups(3)
+
+    notify(
+        "Sync completed!\n" .. pull ..
+        "\nBackup: " .. backup ..
+        "\nOld backups removed: " .. removed ..
+        "\nRestart Neovim to apply all changes."
+    )
+end
+
+commands.Status = function()
+    check_repo()
+
+    local branch = run({
+        "git", "-C", repo, "status", "--short", "--branch"
+    })
+
+    local commit = run({
+        "git", "-C", repo, "log", "-1", "--oneline"
+    })
+
+    local backups = get_backups()
+
+    notify(
+        "Repository: " .. repo ..
+        "\nConfig: " .. config ..
+        "\n\nGit status:\n" .. branch ..
+        "\nLatest commit: " .. commit ..
+        "\nBackups: " .. #backups
+    )
+end
+
+commands.Backup = function()
+    local backup = make_backup()
+    notify("Backup created:\n" .. backup)
+end
+
+commands.Restore = function()
+    local backups = get_backups()
+
+    if #backups == 0 then
+        notify("No backups found.", vim.log.levels.WARN)
         return
     end
 
-    local ok, err = pcall(function()
-        local remote = run({
-            "git", "-C", repo, "remote", "get-url", "origin"
-        }):gsub("%s+$", "")
-
-        if not remote:match("github%.com[:/]atob0/nvim%-config") then
-            error("Unexpected GitHub remote: " .. remote)
+    vim.ui.select(backups, {
+        prompt = "Select backup to restore:",
+        format_item = function(path)
+            return vim.fn.fnamemodify(path, ":t")
+        end,
+    }, function(selected)
+        if not selected then
+            notify("Restore cancelled.", vim.log.levels.WARN)
+            return
         end
 
-        vim.notify("Tob: Pulling repository...", vim.log.levels.INFO)
+        local ok, err = pcall(function()
+            local safety_backup = make_backup()
+            run({ "rm", "-rf", config })
+            run({ "cp", "-a", selected, config })
 
-        local pull = run({
-            "git", "-C", repo, "pull", "--ff-only"
-        })
+            notify(
+                "Restore completed!\nSelected: " .. selected ..
+                "\nPrevious config backup: " .. safety_backup ..
+                "\nRestart Neovim to apply."
+            )
+        end)
 
-        -- Backup local config before applying
-        local backup_dir = vim.fn.stdpath("state") .. "/tob-backups"
-        vim.fn.mkdir(backup_dir, "p")
-
-        local backup = backup_dir .. "/nvim-" .. os.date("%Y%m%d-%H%M%S")
-        run({ "cp", "-a", config, backup })
-
-        -- Keep only the 3 newest backups
-        local backups = vim.fn.glob(backup_dir .. "/nvim-*", false, true)
-        table.sort(backups)
-
-        while #backups > 3 do
-            local old_backup = table.remove(backups, 1)
-            vim.fn.delete(old_backup, "rf")
+        if not ok then
+            notify("Restore failed:\n" .. tostring(err), vim.log.levels.ERROR)
         end
-
-        -- Apply tracked repository files
-        run({
-            "git", "-C", repo,
-            "checkout-index", "--all", "--force",
-            "--prefix=" .. config .. "/"
-        })
-
-        vim.notify(
-            "Tob Sync completed!\n" .. pull ..
-            "\nBackup: " .. backup ..
-            "\nRestart Neovim to apply all changes.",
-            vim.log.levels.INFO
-        )
     end)
+end
 
+commands.Clean = function()
+    local removed = clean_backups(3)
+    notify("Clean completed. Removed " .. removed ..
+        " old backup(s). Kept the 3 newest.")
+end
+
+commands.Check = function()
+    local files = { config .. "/init.lua" }
+    local lua_files = vim.fn.globpath(
+        config .. "/lua", "**/*.lua", false, true
+    )
+
+    vim.list_extend(files, lua_files)
+
+    local errors = {}
+
+    for _, file in ipairs(files) do
+        if vim.fn.filereadable(file) == 1 then
+            local chunk, err = loadfile(file)
+            if not chunk then
+                table.insert(errors, file .. "\n" .. tostring(err))
+            end
+        end
+    end
+
+    if #errors > 0 then
+        notify(
+            "Lua syntax errors:\n\n" .. table.concat(errors, "\n\n"),
+            vim.log.levels.ERROR
+        )
+    else
+        notify("Check passed. " .. #files .. " Lua file(s) checked.")
+    end
+end
+
+commands.Update = function()
+    if vim.fn.exists(":Lazy") ~= 2 then
+        notify("Lazy.nvim command not found.", vim.log.levels.ERROR)
+        return
+    end
+
+    vim.cmd("Lazy update")
+end
+
+commands.Health = function()
+    vim.cmd("checkhealth")
+end
+
+commands.Help = function()
+    notify(table.concat({
+        "Tob Nvim commands:",
+        ":Tob Sync     - Pull and apply repo config",
+        ":Tob Status   - Show repository status",
+        ":Tob Backup   - Create a manual backup",
+        ":Tob Restore  - Restore a selected backup",
+        ":Tob Clean    - Keep the 3 newest backups",
+        ":Tob Check    - Check Lua syntax",
+        ":Tob Update   - Update Lazy plugins",
+        ":Tob Health   - Run Neovim health checks",
+        ":Tob Help     - Show this help",
+    }, "\n"))
+end
+
+vim.api.nvim_create_user_command("Tob", function(opts)
+    local name = opts.args:gsub("^%s+", ""):gsub("%s+$", "")
+    name = name:lower()
+
+    if name == "" then
+        commands.Help()
+        return
+    end
+
+    local command
+    for key, callback in pairs(commands) do
+        if key:lower() == name then
+            command = callback
+            break
+        end
+    end
+
+    if not command then
+        notify("Unknown command. Use :Tob Help", vim.log.levels.WARN)
+        return
+    end
+
+    local ok, err = pcall(command)
     if not ok then
-        vim.notify("Tob Sync failed:\n" .. tostring(err), vim.log.levels.ERROR)
+        notify(name .. " failed:\n" .. tostring(err), vim.log.levels.ERROR)
     end
 end, {
-    nargs = 1,
+    nargs = "?",
     desc = "Tob Nvim commands",
     complete = function()
-        return { "Sync" }
+        return {
+            "Sync", "Status", "Backup", "Restore",
+            "Clean", "Check", "Update", "Health", "Help",
+        }
     end,
 })
